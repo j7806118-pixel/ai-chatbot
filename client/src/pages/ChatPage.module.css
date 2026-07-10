@@ -1,0 +1,9 @@
+/* src/components/ChatPage.module.css */
+
+.chatPage {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background-color: var(--color-bg);
+  overflow: hidden; /* prevents the whole page from scrolling */
+} 
