@@ -46,3 +46,9 @@
   color: var(--color-text-secondary);
   cursor: not-allowed;
 }
+
+.input {
+  resize: none;
+  max-height: 150px;
+  overflow-y: auto;
+}
