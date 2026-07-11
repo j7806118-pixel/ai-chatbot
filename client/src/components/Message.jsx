@@ -1,16 +1,16 @@
 /* src/components/Message.jsx */
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
-import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
-import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
-import styles from './Message.module.css';
+
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import CodeBlock from "./CodeBlock";
+import styles from "./Message.module.css";
 
 function Message({ message }) {
   const { role, content, timestamp } = message;
 
-  const roleClass = role === 'user' ? styles.user : styles.assistant;
-  const senderLabel = role === 'user' ? 'You' : 'AI';
-  const isAssistant = role === 'assistant';
+  const roleClass = role === "user" ? styles.user : styles.assistant;
+  const senderLabel = role === "user" ? "You" : "AI";
+  const isAssistant = role === "assistant";
 
   return (
     <div className={`${styles.message} ${roleClass}`}>
@@ -24,20 +24,20 @@ function Message({ message }) {
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             components={{
-              code({ inline, className, children, ...props }) {
-                const match = /language-(\w+)/.exec(className || '');
+              code({ inline, className, children }) {
+                const match = /language-(\w+)/.exec(className || "");
 
-                return !inline && match ? (
-                  <SyntaxHighlighter
-                    style={oneDark}
-                    language={match[1]}
-                    PreTag="div"
-                    {...props}
-                  >
-                    {String(children).replace(/\n$/, '')}
-                  </SyntaxHighlighter>
-                ) : (
-                  <code className={styles.inlineCode} {...props}>
+                if (!inline) {
+                  return (
+                    <CodeBlock
+                      language={match ? match[1] : "text"}
+                      value={String(children).replace(/\n$/, "")}
+                    />
+                  );
+                }
+
+                return (
+                  <code className={styles.inlineCode}>
                     {children}
                   </code>
                 );
@@ -48,7 +48,7 @@ function Message({ message }) {
           </ReactMarkdown>
         </div>
       ) : (
-        content
+        <p>{content}</p>
       )}
     </div>
   );
