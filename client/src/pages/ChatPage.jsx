@@ -63,10 +63,14 @@ function ChatPage() {
       setIsLoading(false);
     }
   };
+  
+   const handleNewChat = () => {
+    setMessages([]);
+  };
 
   return (
     <div className={styles.chatPage}>
-      <Header />
+      <Header onNewChat={handleNewChat} />
       <MessageList messages={messages} isTyping={isLoading} />
       <MessageInput onSend={handleSendMessage} disabled={isLoading} />
     </div>
