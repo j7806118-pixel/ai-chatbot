@@ -10,6 +10,18 @@ function MessageList({ messages }) {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
+  if (messages.length === 0) {
+    return (
+      <div className={styles.welcomeScreen}>
+        <h1 className={styles.welcomeTitle}>🤖 AI Chatbot</h1>
+        <p className={styles.welcomeSubtitle}>Ask me anything.</p>
+        <p className={styles.welcomeDescription}>
+          I can help with coding, debugging, learning, and general questions.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.messageList}>
       {messages.map((message) => (
@@ -20,4 +32,4 @@ function MessageList({ messages }) {
   );
 }
 
-export default MessageList; 
+export default MessageList;
