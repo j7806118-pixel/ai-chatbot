@@ -1,22 +1,49 @@
-import { useState } from 'react';
-import styles from './ChatPage.module.css';
-import Header from '../components/Header';
-import MessageList from '../components/MessageList';
-import MessageInput from '../components/MessageInput';
-import sendMessage from '../services/chatApi';
+import { useState, useEffect } from "react";
+import styles from "./ChatPage.module.css";
+import Header from "../components/Header";
+import MessageList from "../components/MessageList";
+import MessageInput from "../components/MessageInput";
+import {
+  sendMessage,
+  getChatHistory,
+} from "../services/chatApi";
 
 function ChatPage() {
   const [messages, setMessages] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
 
- const handleSendMessage = async (messageText) => {
+  useEffect(() => {
+    const loadHistory = async () => {
+      try {
+        const history = await getChatHistory();
+
+        const formattedHistory = history.map((message) => ({
+          id: message._id,
+          role: message.role,
+          content: message.content,
+          timestamp: new Date(message.createdAt).toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
+        }));
+
+        setMessages(formattedHistory);
+      } catch (error) {
+        console.error("Failed to load chat history:", error);
+      }
+    };
+
+    loadHistory();
+  }, []);
+
+  const handleSendMessage = async (messageText) => {
     const userMessage = {
       id: Date.now(),
-      role: 'user',
+      role: "user",
       content: messageText,
       timestamp: new Date().toLocaleTimeString([], {
-        hour: '2-digit',
-        minute: '2-digit',
+        hour: "2-digit",
+        minute: "2-digit",
       }),
     };
 
@@ -24,25 +51,15 @@ function ChatPage() {
     setIsLoading(true);
 
     try {
-      const response = await fetch('http://localhost:5000/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: messageText }),
-      });
-
-      if (!response.ok) {
-        throw new Error(`Request failed with status ${response.status}`);
-      }
-
-      const data = await response.json();
+      const reply = await sendMessage(messageText);
 
       const assistantMessage = {
         id: Date.now() + 1,
-        role: 'assistant',
-        content: data.reply,
+        role: "assistant",
+        content: reply,
         timestamp: new Date().toLocaleTimeString([], {
-          hour: '2-digit',
-          minute: '2-digit',
+          hour: "2-digit",
+          minute: "2-digit",
         }),
       };
 
@@ -50,11 +67,11 @@ function ChatPage() {
     } catch (error) {
       const errorMessage = {
         id: Date.now() + 1,
-        role: 'assistant',
-        content: 'Something went wrong. Please try again.',
+        role: "assistant",
+        content: "Something went wrong. Please try again.",
         timestamp: new Date().toLocaleTimeString([], {
-          hour: '2-digit',
-          minute: '2-digit',
+          hour: "2-digit",
+          minute: "2-digit",
         }),
       };
 
@@ -63,8 +80,8 @@ function ChatPage() {
       setIsLoading(false);
     }
   };
-  
-   const handleNewChat = () => {
+
+  const handleNewChat = () => {
     setMessages([]);
   };
 
@@ -72,7 +89,10 @@ function ChatPage() {
     <div className={styles.chatPage}>
       <Header onNewChat={handleNewChat} />
       <MessageList messages={messages} isTyping={isLoading} />
-      <MessageInput onSend={handleSendMessage} disabled={isLoading} />
+      <MessageInput
+        onSend={handleSendMessage}
+        disabled={isLoading}
+      />
     </div>
   );
 }
