@@ -45,11 +45,8 @@ function ChatPage() {
   return (
     <div className={styles.chatPage}>
       <Header />
-      <MessageList messages={messages} />
-      <MessageInput
-        onSend={handleSendMessage}
-        disabled={isLoading}
-      />
+      <MessageList messages={messages} isTyping={isLoading} />
+      <MessageInput onSend={handleSendMessage} disabled={isLoading} />
     </div>
   );
 }

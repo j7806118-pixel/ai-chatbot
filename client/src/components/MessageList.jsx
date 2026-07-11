@@ -3,12 +3,12 @@ import { useRef, useEffect } from 'react';
 import styles from './MessageList.module.css';
 import Message from './Message';
 
-function MessageList({ messages }) {
+function MessageList({ messages, isTyping }) {
   const bottomRef = useRef(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
+  }, [messages, isTyping]);
 
   if (messages.length === 0) {
     return (
@@ -27,6 +27,9 @@ function MessageList({ messages }) {
       {messages.map((message) => (
         <Message key={message.id} message={message} />
       ))}
+      {isTyping && (
+        <div className={styles.typingIndicator}>🤖 AI is typing...</div>
+      )}
       <div ref={bottomRef} />
     </div>
   );

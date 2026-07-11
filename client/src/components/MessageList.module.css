@@ -8,3 +8,10 @@
   gap: var(--space-sm);
   padding: var(--space-md) var(--space-lg);
 } 
+
+.typingIndicator {
+  font-size: 0.9rem;
+  color: #6b7280;
+  padding: 0.5rem 0;
+  font-style: italic;
+} 
