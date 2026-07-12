@@ -1,23 +1,29 @@
 const API_URL = "http://localhost:5000/api/chat";
 
-export const sendMessage = async (message) => {
+// Normal chat
+export const sendMessage = async (
+  message,
+  conversationId = null
+) => {
   const response = await fetch(API_URL, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ message }),
+    body: JSON.stringify({
+      message,
+      conversationId,
+    }),
   });
 
   if (!response.ok) {
     throw new Error("Failed to send message");
   }
 
-  const data = await response.json();
-  return data.reply;
+  return await response.json();
 };
 
-// ⭐ NEW
+// Streaming (we'll update later)
 export const streamMessage = async (message, onChunk) => {
   const response = await fetch(`${API_URL}/stream`, {
     method: "POST",
@@ -41,7 +47,9 @@ export const streamMessage = async (message, onChunk) => {
 
     if (done) break;
 
-    const chunk = decoder.decode(value, { stream: true });
+    const chunk = decoder.decode(value, {
+      stream: true,
+    });
 
     fullText += chunk;
 

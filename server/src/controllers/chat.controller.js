@@ -2,13 +2,16 @@ import chatService from "../services/chat.service.js";
 
 const sendMessage = async (req, res) => {
   try {
-    const { message } = req.body;
+    const { message, conversationId } = req.body;
 
     console.log("📨 User:", message);
 
-    const reply = await chatService.getChatResponse(message);
+    const result = await chatService.getChatResponse(
+      message,
+      conversationId
+    );
 
-    res.status(200).json({ reply });
+    res.status(200).json(result);
   } catch (error) {
     console.error("❌ Gemini Error:");
     console.error(error);
@@ -18,7 +21,8 @@ const sendMessage = async (req, res) => {
     });
   }
 };
-//
+
+// Existing streaming endpoint
 const streamMessage = async (req, res) => {
   try {
     const { message } = req.body;
@@ -27,28 +31,14 @@ const streamMessage = async (req, res) => {
 
     res.setHeader("Content-Type", "text/plain; charset=utf-8");
     res.setHeader("Transfer-Encoding", "chunked");
-//old version -- 
-  /*  for await (const chunk of stream) {
+
+    for await (const chunk of stream) {
       const text = chunk.text;
 
       if (text) {
         res.write(text);
       }
-    }*/
-
-    for await (const chunk of stream) {
-  console.log("Chunk received:", chunk);
-
-  const text = chunk.text;
-
-  console.log("Text:", text);
-
-  if (text) {
-    res.write(text);
-  }
-}
-
-console.log("Streaming finished");
+    }
 
     res.end();
   } catch (error) {
@@ -56,7 +46,6 @@ console.log("Streaming finished");
     res.status(500).end();
   }
 };
-//
 
 const getChatHistory = async (req, res) => {
   try {
@@ -70,9 +59,8 @@ const getChatHistory = async (req, res) => {
   }
 };
 
-//new stream message
 const streamMessageSSE = async (req, res) => {
-  // We'll implement this next.
+  // We'll implement this later
 };
 
 export default {
