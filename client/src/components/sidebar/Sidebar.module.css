@@ -1,0 +1,41 @@
+.sidebar {
+  width: 260px;
+  background: #171717;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+}
+
+.newChat {
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  margin-bottom: 16px;
+  font-size: 15px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.item {
+  text-align: left;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  background: transparent;
+  color: white;
+}
+
+.item:hover {
+  background: #2a2a2a;
+}
+
+.active {
+  background: #343541;
+}

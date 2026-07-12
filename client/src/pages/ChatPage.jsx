@@ -1,15 +1,21 @@
 import { useState, useEffect } from "react";
 import styles from "./ChatPage.module.css";
+
 import Header from "../components/Header";
 import MessageList from "../components/MessageList";
 import MessageInput from "../components/MessageInput";
+
+import Sidebar from "../components/sidebar/Sidebar";
+
 import {
-  streamMessage,
+  sendMessage,
   getChatHistory,
 } from "../services/chatApi";
 
 function ChatPage() {
   const [messages, setMessages] = useState([]);
+  const [conversationId, setConversationId] = useState(null);
+  const [conversations, setConversations] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
@@ -29,7 +35,7 @@ function ChatPage() {
 
         setMessages(formattedHistory);
       } catch (error) {
-        console.error("Failed to load chat history:", error);
+        console.error(error);
       }
     };
 
@@ -37,63 +43,60 @@ function ChatPage() {
   }, []);
 
   const handleSendMessage = async (messageText) => {
-    const now = new Date().toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-
-    // User message
     const userMessage = {
       id: Date.now(),
       role: "user",
       content: messageText,
-      timestamp: now,
+      timestamp: new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
     };
 
-    // Empty assistant message
-    const assistantId = Date.now() + 1;
-
-    const assistantMessage = {
-      id: assistantId,
-      role: "assistant",
-      content: "",
-      timestamp: now,
-    };
-
-    setMessages((prev) => [
-      ...prev,
-      userMessage,
-      assistantMessage,
-    ]);
-
+    setMessages((prev) => [...prev, userMessage]);
     setIsLoading(true);
 
     try {
-      await streamMessage(messageText, (partialText) => {
-        setMessages((prev) =>
-          prev.map((msg) =>
-            msg.id === assistantId
-              ? {
-                  ...msg,
-                  content: partialText,
-                }
-              : msg
-          )
-        );
-      });
+      const result = await sendMessage(messageText, conversationId);
+
+      if (!conversationId) {
+        setConversationId(result.conversationId);
+
+        setConversations((prev) => [
+          {
+            _id: result.conversationId,
+            title: "New Chat",
+          },
+          ...prev,
+        ]);
+      }
+
+      const assistantMessage = {
+        id: Date.now() + 1,
+        role: "assistant",
+        content: result.reply,
+        timestamp: new Date().toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+      };
+
+      setMessages((prev) => [...prev, assistantMessage]);
     } catch (error) {
       console.error(error);
 
-      setMessages((prev) =>
-        prev.map((msg) =>
-          msg.id === assistantId
-            ? {
-                ...msg,
-                content: "❌ Something went wrong. Please try again.",
-              }
-            : msg
-        )
-      );
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now() + 1,
+          role: "assistant",
+          content: "Something went wrong. Please try again.",
+          timestamp: new Date().toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
+        },
+      ]);
     } finally {
       setIsLoading(false);
     }
@@ -101,21 +104,38 @@ function ChatPage() {
 
   const handleNewChat = () => {
     setMessages([]);
+    setConversationId(null);
+  };
+
+  const handleSelectConversation = (id) => {
+    setConversationId(id);
+
+    // We'll load that conversation's messages in Sprint 8.4
+    console.log("Selected:", id);
   };
 
   return (
     <div className={styles.chatPage}>
-      <Header onNewChat={handleNewChat} />
-
-      <MessageList
-        messages={messages}
-        isTyping={isLoading}
+      <Sidebar
+        conversations={conversations}
+        currentConversationId={conversationId}
+        onSelectConversation={handleSelectConversation}
+        onNewChat={handleNewChat}
       />
 
-      <MessageInput
-        onSend={handleSendMessage}
-        disabled={isLoading}
-      />
+      <div className={styles.chatArea}>
+        <Header onNewChat={handleNewChat} />
+
+        <MessageList
+          messages={messages}
+          isTyping={isLoading}
+        />
+
+        <MessageInput
+          onSend={handleSendMessage}
+          disabled={isLoading}
+        />
+      </div>
     </div>
   );
 }
