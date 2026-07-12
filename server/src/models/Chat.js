@@ -2,15 +2,21 @@ import mongoose from "mongoose";
 
 const chatSchema = new mongoose.Schema(
   {
+    conversationId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Conversation",
+      required: true,
+    },
+
     role: {
       type: String,
-      required: true,
       enum: ["user", "assistant"],
+      required: true,
     },
+
     content: {
       type: String,
       required: true,
-      trim: true,
     },
   },
   {
@@ -18,6 +24,4 @@ const chatSchema = new mongoose.Schema(
   }
 );
 
-const Chat = mongoose.model("Chat", chatSchema);
-
-export default Chat;
+export default mongoose.model("Chat", chatSchema);

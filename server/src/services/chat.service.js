@@ -5,14 +5,13 @@ const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
 });
 
+// Existing function (keep it for now)
 const getChatResponse = async (message) => {
-  // Save user's message
   await Chat.create({
     role: "user",
     content: message,
   });
 
-  // Ask Gemini
   const response = await ai.models.generateContent({
     model: "gemini-3.5-flash",
     contents: message,
@@ -20,7 +19,6 @@ const getChatResponse = async (message) => {
 
   const reply = response.text;
 
-  // Save assistant's reply
   await Chat.create({
     role: "assistant",
     content: reply,
@@ -29,11 +27,20 @@ const getChatResponse = async (message) => {
   return reply;
 };
 
+// ⭐ NEW
+const streamChatResponse = async (message) => {
+  return ai.models.generateContentStream({
+    model: "gemini-3.5-flash",
+    contents: message,
+  });
+};
+
 const getChatHistory = async () => {
   return Chat.find().sort({ createdAt: 1 });
 };
 
 export default {
   getChatResponse,
+  streamChatResponse,
   getChatHistory,
 };

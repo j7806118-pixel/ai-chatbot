@@ -4,7 +4,7 @@ import Header from "../components/Header";
 import MessageList from "../components/MessageList";
 import MessageInput from "../components/MessageInput";
 import {
-  sendMessage,
+  streamMessage,
   getChatHistory,
 } from "../services/chatApi";
 
@@ -37,45 +37,63 @@ function ChatPage() {
   }, []);
 
   const handleSendMessage = async (messageText) => {
+    const now = new Date().toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+
+    // User message
     const userMessage = {
       id: Date.now(),
       role: "user",
       content: messageText,
-      timestamp: new Date().toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
+      timestamp: now,
     };
 
-    setMessages((prev) => [...prev, userMessage]);
+    // Empty assistant message
+    const assistantId = Date.now() + 1;
+
+    const assistantMessage = {
+      id: assistantId,
+      role: "assistant",
+      content: "",
+      timestamp: now,
+    };
+
+    setMessages((prev) => [
+      ...prev,
+      userMessage,
+      assistantMessage,
+    ]);
+
     setIsLoading(true);
 
     try {
-      const reply = await sendMessage(messageText);
-
-      const assistantMessage = {
-        id: Date.now() + 1,
-        role: "assistant",
-        content: reply,
-        timestamp: new Date().toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
-      };
-
-      setMessages((prev) => [...prev, assistantMessage]);
+      await streamMessage(messageText, (partialText) => {
+        setMessages((prev) =>
+          prev.map((msg) =>
+            msg.id === assistantId
+              ? {
+                  ...msg,
+                  content: partialText,
+                }
+              : msg
+          )
+        );
+      });
     } catch (error) {
-      const errorMessage = {
-        id: Date.now() + 1,
-        role: "assistant",
-        content: "Something went wrong. Please try again.",
-        timestamp: new Date().toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
-      };
+      console.error(error);
 
-      setMessages((prev) => [...prev, errorMessage]);
+      setMessages((prev) =>
+        prev.map((msg) =>
+          msg.id === assistantId
+            ? {
+                ...msg,
+                content: "❌ Something went wrong. Please try again.",
+              }
+            : msg
+        )
+      );
     } finally {
       setIsLoading(false);
     }
@@ -88,7 +106,12 @@ function ChatPage() {
   return (
     <div className={styles.chatPage}>
       <Header onNewChat={handleNewChat} />
-      <MessageList messages={messages} isTyping={isLoading} />
+
+      <MessageList
+        messages={messages}
+        isTyping={isLoading}
+      />
+
       <MessageInput
         onSend={handleSendMessage}
         disabled={isLoading}
