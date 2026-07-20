@@ -19,8 +19,8 @@ function ChatPage() {
   const [messages, setMessages] = useState([]);
   const [conversations, setConversations] = useState([]);
   const [conversationId, setConversationId] = useState(null);
-
   const [isLoading, setIsLoading] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   useEffect(() => {
     loadConversations();
@@ -51,6 +51,7 @@ function ChatPage() {
 
       setConversationId(id);
       setMessages(formatted);
+      setIsSidebarOpen(false);
     } catch (error) {
       console.error(error);
     }
@@ -161,9 +162,10 @@ function ChatPage() {
   };
 
   const handleNewChat = () => {
-    setConversationId(null);
-    setMessages([]);
-  };
+  setConversationId(null);
+  setMessages([]);
+  setIsSidebarOpen(false);
+  }; 
 
   const handleRenameConversation = async (id, title) => {
     try {
@@ -212,10 +214,14 @@ function ChatPage() {
         onNewChat={handleNewChat}
         onRenameConversation={handleRenameConversation}
         onDeleteConversation={handleDeleteConversation}
-      />
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
+      /> 
 
       <div className={styles.chatArea}>
-        <Header />
+      <Header
+         onMenuClick={() => setIsSidebarOpen(true)}
+      /> 
 
         <MessageList
           messages={messages}

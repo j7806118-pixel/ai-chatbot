@@ -1,6 +1,5 @@
 import { useState } from "react";
 import {
-  Sparkles,
   Plus,
   MessageSquare,
   Pencil,
@@ -18,6 +17,8 @@ function Sidebar({
   onNewChat,
   onRenameConversation,
   onDeleteConversation,
+  isOpen,
+  onClose,
 }) {
   const [editingId, setEditingId] = useState(null);
   const [title, setTitle] = useState("");
@@ -39,9 +40,20 @@ function Sidebar({
   };
 
   return (
-    <aside className={styles.sidebar}>
-      {/* Logo */}
+   <>
+     {isOpen && (
+    <div
+      className={styles.overlay}
+      onClick={onClose}
+    />
+  )}
 
+  <aside
+    className={`${styles.sidebar} ${
+      isOpen ? styles.open : ""
+    }`} 
+    >
+    
     <div className={styles.logo}>
      <h2>SuperNova AI</h2>
      </div>
@@ -146,6 +158,7 @@ function Sidebar({
         <span>Guest User</span>
       </div>
     </aside>
+    </>
   );
 }
 

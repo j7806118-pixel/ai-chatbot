@@ -13,3 +13,19 @@
   flex-direction: column;
   overflow: hidden;
 }
+
+/* ===========================
+   Responsive Layout
+=========================== */
+
+@media (max-width: 768px) {
+  .chatPage {
+    width: 100%;
+    height: 100vh;
+  }
+
+  .chatArea {
+    flex: 1;
+    min-width: 0; /* Prevents overflow on small screens */
+  }
+}
