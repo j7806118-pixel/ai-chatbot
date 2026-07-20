@@ -2,116 +2,205 @@ import { useState, useEffect } from "react";
 import styles from "./ChatPage.module.css";
 
 import Header from "../components/Header";
+import Sidebar from "../components/sidebar/Sidebar";
 import MessageList from "../components/MessageList";
 import MessageInput from "../components/MessageInput";
 
-import Sidebar from "../components/sidebar/Sidebar";
-
 import {
-  sendMessage,
-  getChatHistory,
+  streamMessage,
+  stopStreaming,
+  getConversations,
+  getConversationMessages,
+  renameConversation,
+  deleteConversation,
 } from "../services/chatApi";
 
 function ChatPage() {
   const [messages, setMessages] = useState([]);
-  const [conversationId, setConversationId] = useState(null);
   const [conversations, setConversations] = useState([]);
+  const [conversationId, setConversationId] = useState(null);
+
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
-    const loadHistory = async () => {
-      try {
-        const history = await getChatHistory();
-
-        const formattedHistory = history.map((message) => ({
-          id: message._id,
-          role: message.role,
-          content: message.content,
-          timestamp: new Date(message.createdAt).toLocaleTimeString([], {
-            hour: "2-digit",
-            minute: "2-digit",
-          }),
-        }));
-
-        setMessages(formattedHistory);
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
-    loadHistory();
+    loadConversations();
   }, []);
 
+  const loadConversations = async () => {
+    try {
+      const data = await getConversations();
+      setConversations(data);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const loadConversation = async (id) => {
+    try {
+      const history = await getConversationMessages(id);
+
+      const formatted = history.map((message) => ({
+        id: message._id,
+        role: message.role,
+        content: message.content,
+        timestamp: new Date(message.createdAt).toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+      }));
+
+      setConversationId(id);
+      setMessages(formatted);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   const handleSendMessage = async (messageText) => {
+    const now = new Date().toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+
     const userMessage = {
       id: Date.now(),
       role: "user",
       content: messageText,
-      timestamp: new Date().toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
+      timestamp: now,
     };
 
-    setMessages((prev) => [...prev, userMessage]);
+    const assistantId = Date.now() + 1;
+
+    const assistantMessage = {
+      id: assistantId,
+      role: "assistant",
+      content: "",
+      timestamp: now,
+      streaming: true,
+    };
+
+    setMessages((prev) => [
+      ...prev,
+      userMessage,
+      assistantMessage,
+    ]);
+
     setIsLoading(true);
 
     try {
-      const result = await sendMessage(messageText, conversationId);
+      const result = await streamMessage(
+        messageText,
+        conversationId,
+        (text) => {
+          setMessages((prev) =>
+            prev.map((message) =>
+              message.id === assistantId
+                ? {
+                    ...message,
+                    content: text,
+                  }
+                : message
+            )
+          );
+        }
+      );
 
-      if (!conversationId) {
+      setMessages((prev) =>
+        prev.map((message) =>
+          message.id === assistantId
+            ? {
+                ...message,
+                streaming: false,
+              }
+            : message
+        )
+      );
+
+      if (!conversationId && result.conversationId) {
         setConversationId(result.conversationId);
-
-        setConversations((prev) => [
-          {
-            _id: result.conversationId,
-            title: "New Chat",
-          },
-          ...prev,
-        ]);
       }
 
-      const assistantMessage = {
-        id: Date.now() + 1,
-        role: "assistant",
-        content: result.reply,
-        timestamp: new Date().toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
-      };
-
-      setMessages((prev) => [...prev, assistantMessage]);
+      await loadConversations();
     } catch (error) {
-      console.error(error);
+      // Ignore abort errors
+      if (error.name !== "AbortError") {
+        console.error(error);
 
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: Date.now() + 1,
-          role: "assistant",
-          content: "Something went wrong. Please try again.",
-          timestamp: new Date().toLocaleTimeString([], {
-            hour: "2-digit",
-            minute: "2-digit",
-          }),
-        },
-      ]);
+        setMessages((prev) =>
+          prev.map((message) =>
+            message.id === assistantId
+              ? {
+                  ...message,
+                  content: "Something went wrong.",
+                  streaming: false,
+                }
+              : message
+          )
+        );
+      } else {
+        // User stopped generation
+        setMessages((prev) =>
+          prev.map((message) =>
+            message.id === assistantId
+              ? {
+                  ...message,
+                  streaming: false,
+                }
+              : message
+          )
+        );
+      }
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleNewChat = () => {
-    setMessages([]);
-    setConversationId(null);
+  const handleStopGenerating = () => {
+    stopStreaming();
+    setIsLoading(false);
   };
 
-  const handleSelectConversation = (id) => {
-    setConversationId(id);
+  const handleNewChat = () => {
+    setConversationId(null);
+    setMessages([]);
+  };
 
-    // We'll load that conversation's messages in Sprint 8.4
-    console.log("Selected:", id);
+  const handleRenameConversation = async (id, title) => {
+    try {
+      await renameConversation(id, title);
+
+      setConversations((prev) =>
+        prev.map((conversation) =>
+          conversation._id === id
+            ? {
+                ...conversation,
+                title,
+              }
+            : conversation
+        )
+      );
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const handleDeleteConversation = async (id) => {
+    if (!window.confirm("Delete this conversation?")) return;
+
+    try {
+      await deleteConversation(id);
+
+      setConversations((prev) =>
+        prev.filter((conversation) => conversation._id !== id)
+      );
+
+      if (conversationId === id) {
+        setConversationId(null);
+        setMessages([]);
+      }
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   return (
@@ -119,12 +208,14 @@ function ChatPage() {
       <Sidebar
         conversations={conversations}
         currentConversationId={conversationId}
-        onSelectConversation={handleSelectConversation}
+        onSelectConversation={loadConversation}
         onNewChat={handleNewChat}
+        onRenameConversation={handleRenameConversation}
+        onDeleteConversation={handleDeleteConversation}
       />
 
       <div className={styles.chatArea}>
-        <Header onNewChat={handleNewChat} />
+        <Header />
 
         <MessageList
           messages={messages}
@@ -133,7 +224,9 @@ function ChatPage() {
 
         <MessageInput
           onSend={handleSendMessage}
-          disabled={isLoading}
+          onStop={handleStopGenerating}
+          disabled={false}
+          isGenerating={isLoading}
         />
       </div>
     </div>

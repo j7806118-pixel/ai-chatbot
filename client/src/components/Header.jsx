@@ -1,12 +1,17 @@
-import styles from './Header.module.css';
+import styles from "./Header.module.css";
 
-function Header({ onNewChat }) {
+function Header() {
   return (
     <header className={styles.header}>
-      <h1 className={styles.title}>Chat</h1>
-      <button className={styles.newChatButton} onClick={onNewChat}>
-        New Chat
-      </button>
+      <div>
+        <h1 className={styles.title}>
+          SuperNova AI
+        </h1>
+
+        <p className={styles.subtitle}>
+          Powered by Gemini
+        </p>
+      </div>
     </header>
   );
 }

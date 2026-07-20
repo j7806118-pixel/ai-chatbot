@@ -4,16 +4,14 @@ const sendMessage = async (req, res) => {
   try {
     const { message, conversationId } = req.body;
 
-    console.log("📨 User:", message);
+    const result =
+      await chatService.getChatResponse(
+        message,
+        conversationId
+      );
 
-    const result = await chatService.getChatResponse(
-      message,
-      conversationId
-    );
-
-    res.status(200).json(result);
+    res.json(result);
   } catch (error) {
-    console.error("❌ Gemini Error:");
     console.error(error);
 
     res.status(500).json({
@@ -22,23 +20,51 @@ const sendMessage = async (req, res) => {
   }
 };
 
-// Existing streaming endpoint
+// ---------------- STREAM ----------------
+
 const streamMessage = async (req, res) => {
   try {
-    const { message } = req.body;
+    const { message, conversationId } = req.body;
 
-    const stream = await chatService.streamChatResponse(message);
+    const {
+      stream,
+      conversationId: id,
+    } = await chatService.streamChatResponse(
+      message,
+      conversationId
+    );
 
-    res.setHeader("Content-Type", "text/plain; charset=utf-8");
-    res.setHeader("Transfer-Encoding", "chunked");
+    res.setHeader(
+      "Content-Type",
+      "text/plain; charset=utf-8"
+    );
+
+    res.setHeader(
+      "Transfer-Encoding",
+      "chunked"
+    );
+
+    // Send conversation id back
+    res.setHeader(
+      "x-conversation-id",
+      id.toString()
+    );
+
+    let fullReply = "";
 
     for await (const chunk of stream) {
       const text = chunk.text;
 
       if (text) {
+        fullReply += text;
         res.write(text);
       }
     }
+
+    await chatService.saveAssistantMessage(
+      id,
+      fullReply
+    );
 
     res.end();
   } catch (error) {
@@ -47,25 +73,36 @@ const streamMessage = async (req, res) => {
   }
 };
 
-const getChatHistory = async (req, res) => {
+// ---------------- HISTORY ----------------
+
+const getConversationMessages = async (
+  req,
+  res
+) => {
   try {
-    const messages = await chatService.getChatHistory();
+    const messages =
+      await chatService.getConversationMessages(
+        req.params.id
+      );
+
     res.json(messages);
   } catch (error) {
     console.error(error);
+
     res.status(500).json({
       error: error.message,
     });
   }
 };
 
-const streamMessageSSE = async (req, res) => {
-  // We'll implement this later
-};
+const streamMessageSSE = async (
+  req,
+  res
+) => {};
 
 export default {
   sendMessage,
   streamMessage,
   streamMessageSSE,
-  getChatHistory,
+  getConversationMessages,
 };

@@ -1,4 +1,11 @@
 import Conversation from "../models/Conversation.js";
+import Chat from "../models/Chat.js";
+
+const getConversations = async () => {
+  return Conversation.find().sort({
+    updatedAt: -1,
+  });
+};
 
 const createConversation = async () => {
   return Conversation.create({
@@ -6,25 +13,30 @@ const createConversation = async () => {
   });
 };
 
-const getConversations = async () => {
-  return Conversation.find().sort({ updatedAt: -1 });
-};
-
+// ⭐ NEW
 const renameConversation = async (id, title) => {
   return Conversation.findByIdAndUpdate(
     id,
-    { title },
-    { new: true }
+    {
+      title,
+    },
+    {
+      new: true,
+    }
   );
 };
 
 const deleteConversation = async (id) => {
-  return Conversation.findByIdAndDelete(id);
+  await Chat.deleteMany({
+    conversationId: id,
+  });
+
+  await Conversation.findByIdAndDelete(id);
 };
 
 export default {
-  createConversation,
   getConversations,
+  createConversation,
   renameConversation,
   deleteConversation,
 }; 

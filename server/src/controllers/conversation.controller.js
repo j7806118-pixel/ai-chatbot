@@ -1,18 +1,5 @@
 import conversationService from "../services/conversation.service.js";
 
-const createConversation = async (req, res) => {
-  try {
-    const conversation =
-      await conversationService.createConversation();
-
-    res.status(201).json(conversation);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-};
-
 const getConversations = async (req, res) => {
   try {
     const conversations =
@@ -26,6 +13,20 @@ const getConversations = async (req, res) => {
   }
 };
 
+const createConversation = async (req, res) => {
+  try {
+    const conversation =
+      await conversationService.createConversation();
+
+    res.status(201).json(conversation);
+  } catch (error) {
+    res.status(500).json({
+      error: error.message,
+    });
+  }
+};
+
+// ⭐ NEW
 const renameConversation = async (req, res) => {
   try {
     const conversation =
@@ -59,8 +60,8 @@ const deleteConversation = async (req, res) => {
 };
 
 export default {
-  createConversation,
   getConversations,
+  createConversation,
   renameConversation,
   deleteConversation,
 };

@@ -6,36 +6,134 @@ const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
 });
 
-// Send a normal (non-streaming) message
-const getChatResponse = async (message, conversationId) => {
+// ======================================================
+// Retry Helper
+// ======================================================
+
+const sleep = (ms) =>
+  new Promise((resolve) => setTimeout(resolve, ms));
+
+const withRetry = async (
+  operation,
+  maxRetries = 3
+) => {
+  let lastError;
+
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      return await operation();
+    } catch (error) {
+      lastError = error;
+
+      const status =
+        error?.status ||
+        error?.error?.code;
+
+      const shouldRetry =
+        status === 503 || status === 429;
+
+      if (!shouldRetry || attempt === maxRetries) {
+        throw error;
+      }
+
+      const delay =
+        Math.pow(2, attempt - 1) * 1000;
+
+      console.warn(
+        `Gemini unavailable (Attempt ${attempt}/${maxRetries}). Retrying in ${delay}ms...`
+      );
+
+      await sleep(delay);
+    }
+  }
+
+  throw lastError;
+};
+
+// ======================================================
+// Generate Conversation Title
+// ======================================================
+
+const generateConversationTitle = async (
+  message
+) => {
+  try {
+    const response = await withRetry(() =>
+      ai.models.generateContent({
+        model: "gemini-3.5-flash",
+        contents: `
+Generate a short conversation title (maximum 5 words).
+
+Rules:
+- Only return the title.
+- No quotation marks.
+- No punctuation.
+- Maximum 5 words.
+
+User message:
+${message}
+`,
+      })
+    );
+
+    return response.text.trim();
+  } catch (error) {
+    console.error(
+      "Title generation failed:",
+      error.message
+    );
+
+    return message
+      .split(" ")
+      .slice(0, 5)
+      .join(" ");
+  }
+};
+
+// ======================================================
+// Normal Chat
+// ======================================================
+
+const getChatResponse = async (
+  message,
+  conversationId
+) => {
   let conversation;
 
   if (conversationId) {
-    conversation = await Conversation.findById(conversationId);
+    conversation =
+      await Conversation.findById(
+        conversationId
+      );
   }
 
   if (!conversation) {
-    conversation = await Conversation.create({
-      title: "New Chat",
-    });
+    const title =
+      await generateConversationTitle(
+        message
+      );
+
+    conversation =
+      await Conversation.create({
+        title,
+      });
   }
 
-  // Save user's message
   await Chat.create({
     conversationId: conversation._id,
     role: "user",
     content: message,
   });
 
-  // Gemini response
-  const response = await ai.models.generateContent({
-    model: "gemini-3.5-flash",
-    contents: message,
-  });
+  const response = await withRetry(() =>
+    ai.models.generateContent({
+      model: "gemini-3.5-flash",
+      contents: message,
+    })
+  );
 
   const reply = response.text;
 
-  // Save assistant's reply
   await Chat.create({
     conversationId: conversation._id,
     role: "assistant",
@@ -48,21 +146,86 @@ const getChatResponse = async (message, conversationId) => {
   };
 };
 
-// Existing streaming (we'll update this later)
-const streamChatResponse = async (message) => {
-  return ai.models.generateContentStream({
-    model: "gemini-3.5-flash",
-    contents: message,
+// ======================================================
+// Streaming Chat
+// ======================================================
+
+const streamChatResponse = async (
+  message,
+  conversationId
+) => {
+  let conversation;
+
+  if (conversationId) {
+    conversation =
+      await Conversation.findById(
+        conversationId
+      );
+  }
+
+  if (!conversation) {
+    const title =
+      await generateConversationTitle(
+        message
+      );
+
+    conversation =
+      await Conversation.create({
+        title,
+      });
+  }
+
+  await Chat.create({
+    conversationId: conversation._id,
+    role: "user",
+    content: message,
+  });
+
+  const stream = await withRetry(() =>
+    ai.models.generateContentStream({
+      model: "gemini-3.5-flash",
+      contents: message,
+    })
+  );
+
+  return {
+    stream,
+    conversationId: conversation._id,
+  };
+};
+
+// ======================================================
+// Save Streamed Assistant Message
+// ======================================================
+
+const saveAssistantMessage = async (
+  conversationId,
+  reply
+) => {
+  await Chat.create({
+    conversationId,
+    role: "assistant",
+    content: reply,
   });
 };
 
-// Chat history (temporary)
-const getChatHistory = async () => {
-  return Chat.find().sort({ createdAt: 1 });
+// ======================================================
+// Conversation Messages
+// ======================================================
+
+const getConversationMessages = async (
+  conversationId
+) => {
+  return Chat.find({
+    conversationId,
+  }).sort({
+    createdAt: 1,
+  });
 };
 
 export default {
   getChatResponse,
   streamChatResponse,
-  getChatHistory,
+  saveAssistantMessage,
+  getConversationMessages,
 };

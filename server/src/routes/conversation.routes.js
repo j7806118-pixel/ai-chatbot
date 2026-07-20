@@ -7,6 +7,7 @@ router.get("/", conversationController.getConversations);
 
 router.post("/", conversationController.createConversation);
 
+//  NEW
 router.patch("/:id", conversationController.renameConversation);
 
 router.delete("/:id", conversationController.deleteConversation);

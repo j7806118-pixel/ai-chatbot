@@ -15,3 +15,164 @@
   padding: 0.5rem 0;
   font-style: italic;
 } 
+
+/*  */
+
+.welcomeScreen {
+  height: 100%;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  text-align: center;
+
+  padding: 40px;
+}
+
+.welcomeTitle {
+  font-size: 52px;
+
+  font-weight: 700;
+
+  color: var(--color-text-primary);
+
+  margin-bottom: 14px;
+
+  letter-spacing: -.5px;
+}
+
+.welcomeSubtitle {
+  font-size: 22px;
+
+  color: var(--color-text-secondary);
+
+  margin-bottom: 18px;
+}
+
+.welcomeDescription {
+  max-width: 650px;
+
+  line-height: 1.8;
+
+  color: var(--color-text-secondary);
+
+  margin-bottom: 42px;
+}
+
+.suggestions {
+  display: grid;
+
+  grid-template-columns: repeat(2, 260px);
+
+  gap: 18px;
+}
+
+.suggestions button {
+  background: var(--color-surface);
+
+  border: 1px solid var(--color-border);
+
+  color: var(--color-text-primary);
+
+  padding: 18px;
+
+  border-radius: 14px;
+
+  transition: .25s;
+
+  text-align: left;
+
+  cursor: pointer;
+}
+
+.suggestions button:hover {
+  background: var(--color-surface-light);
+
+  transform: translateY(-2px);
+
+  border-color: var(--color-accent);
+}
+
+.typingIndicator {
+  color: var(--color-text-secondary);
+
+  font-style: italic;
+
+  padding: 18px;
+}
+
+/* ===========================
+   Typing Indicator
+=========================== */
+
+.typingIndicator {
+  display: flex;
+  flex-direction: column;
+
+  align-items: flex-start;
+
+  margin: 18px 0;
+
+  animation: fadeIn .25s ease;
+}
+
+.aiName {
+  margin-bottom: 8px;
+
+  font-size: 13px;
+
+  font-weight: 600;
+
+  color: var(--color-text-secondary);
+}
+
+.typingBubble {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  background: var(--color-surface);
+
+  border: 1px solid var(--color-border);
+
+  border-radius: 18px;
+
+  padding: 14px 18px;
+}
+
+.typingBubble span {
+  width: 8px;
+  height: 8px;
+
+  border-radius: 50%;
+
+  background: var(--color-accent);
+
+  animation: bounce 1.4s infinite ease-in-out;
+}
+
+.typingBubble span:nth-child(2) {
+  animation-delay: .2s;
+}
+
+.typingBubble span:nth-child(3) {
+  animation-delay: .4s;
+}
+
+@keyframes bounce {
+
+  0%,
+  80%,
+  100% {
+    transform: scale(.6);
+    opacity: .4;
+  }
+
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+}

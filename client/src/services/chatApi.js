@@ -1,15 +1,30 @@
-const API_URL = "http://localhost:5000/api/chat";
+const CHAT_API = "http://localhost:5000/api/chat";
+const CONVERSATION_API = "http://localhost:5000/api/conversations";
 
-// Normal chat
-export const sendMessage = async (
+// ---------------- Abort Controller ----------------
+
+let abortController = null;
+
+// ---------------- STREAM CHAT ----------------
+
+export const streamMessage = async (
   message,
-  conversationId = null
+  conversationId,
+  onChunk
 ) => {
-  const response = await fetch(API_URL, {
+  // Cancel any previous request
+  if (abortController) {
+    abortController.abort();
+  }
+
+  abortController = new AbortController();
+
+  const response = await fetch(`${CHAT_API}/stream`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
+    signal: abortController.signal,
     body: JSON.stringify({
       message,
       conversationId,
@@ -17,25 +32,11 @@ export const sendMessage = async (
   });
 
   if (!response.ok) {
-    throw new Error("Failed to send message");
+    throw new Error("Failed to stream");
   }
 
-  return await response.json();
-};
-
-// Streaming (we'll update later)
-export const streamMessage = async (message, onChunk) => {
-  const response = await fetch(`${API_URL}/stream`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ message }),
-  });
-
-  if (!response.ok) {
-    throw new Error("Failed to stream message");
-  }
+  const newConversationId =
+    response.headers.get("x-conversation-id");
 
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
@@ -47,24 +48,99 @@ export const streamMessage = async (message, onChunk) => {
 
     if (done) break;
 
-    const chunk = decoder.decode(value, {
+    fullText += decoder.decode(value, {
       stream: true,
     });
-
-    fullText += chunk;
 
     onChunk(fullText);
   }
 
-  return fullText;
+  abortController = null;
+
+  return {
+    reply: fullText,
+    conversationId: newConversationId,
+  };
 };
 
-export const getChatHistory = async () => {
-  const response = await fetch(`${API_URL}/history`);
+// ---------------- STOP STREAM ----------------
+
+export const stopStreaming = () => {
+  if (abortController) {
+    abortController.abort();
+    abortController = null;
+  }
+};
+
+// ---------------- LOAD CONVERSATIONS ----------------
+
+export const getConversations = async () => {
+  const response = await fetch(CONVERSATION_API);
 
   if (!response.ok) {
-    throw new Error("Failed to load chat history");
+    throw new Error("Failed to load conversations");
   }
 
   return response.json();
-};  
+};
+
+// ---------------- LOAD MESSAGES ----------------
+
+export const getConversationMessages = async (
+  conversationId
+) => {
+  const response = await fetch(
+    `${CHAT_API}/history/${conversationId}`
+  );
+
+  if (!response.ok) {
+    throw new Error("Failed to load messages");
+  }
+
+  return response.json();
+};
+
+// ---------------- RENAME ----------------
+
+export const renameConversation = async (
+  id,
+  title
+) => {
+  const response = await fetch(
+    `${CONVERSATION_API}/${id}`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        title,
+      }),
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error("Rename failed");
+  }
+
+  return response.json();
+};
+
+// ---------------- DELETE ----------------
+
+export const deleteConversation = async (
+  id
+) => {
+  const response = await fetch(
+    `${CONVERSATION_API}/${id}`,
+    {
+      method: "DELETE",
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error("Delete failed");
+  }
+
+  return response.json();
+};

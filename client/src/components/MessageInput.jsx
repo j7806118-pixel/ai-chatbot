@@ -1,33 +1,50 @@
 /* src/components/MessageInput.jsx */
-import { useState, useRef, useEffect } from 'react';
-import styles from './MessageInput.module.css';
 
-function MessageInput({ onSend, disabled }) {
-  const [inputValue, setInputValue] = useState('');
+import { useState, useRef, useEffect } from "react";
+import styles from "./MessageInput.module.css";
+
+function MessageInput({
+  onSend,
+  onStop,
+  disabled,
+  isGenerating,
+}) {
+  const [inputValue, setInputValue] = useState("");
   const textareaRef = useRef(null);
 
   useEffect(() => {
     const textarea = textareaRef.current;
+
     if (!textarea) return;
 
-    textarea.style.height = 'auto';
+    textarea.style.height = "auto";
     textarea.style.height = `${textarea.scrollHeight}px`;
   }, [inputValue]);
 
   const handleSend = () => {
     if (disabled || !inputValue.trim()) return;
+
     onSend(inputValue);
-    setInputValue('');
+
+    setInputValue("");
 
     if (textareaRef.current) {
-      textareaRef.current.style.height = 'auto';
+      textareaRef.current.style.height = "auto";
     }
   };
 
   const handleKeyDown = (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    if (
+      e.key === "Enter" &&
+      !e.shiftKey
+    ) {
       e.preventDefault();
-      handleSend();
+
+      if (isGenerating) {
+        onStop();
+      } else {
+        handleSend();
+      }
     }
   };
 
@@ -37,19 +54,34 @@ function MessageInput({ onSend, disabled }) {
         ref={textareaRef}
         className={styles.input}
         value={inputValue}
-        onChange={(e) => setInputValue(e.target.value)}
+        onChange={(e) =>
+          setInputValue(e.target.value)
+        }
         onKeyDown={handleKeyDown}
         placeholder="Type a message..."
-        disabled={disabled}
+        disabled={isGenerating}
         rows={1}
       />
-      <button
-        className={styles.sendButton}
-        onClick={handleSend}
-        disabled={disabled || !inputValue.trim()}
-      >
-        Send
-      </button>
+
+      {isGenerating ? (
+        <button
+          className={styles.sendButton}
+          onClick={onStop}
+        >
+          ■ Stop
+        </button>
+      ) : (
+        <button
+          className={styles.sendButton}
+          onClick={handleSend}
+          disabled={
+            disabled ||
+            !inputValue.trim()
+          }
+        >
+          Send
+        </button>
+      )}
     </div>
   );
 }
