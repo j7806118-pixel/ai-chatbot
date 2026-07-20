@@ -1,5 +1,8 @@
-const CHAT_API = "http://localhost:5000/api/chat";
-const CONVERSATION_API = "http://localhost:5000/api/conversations";
+const API_BASE =
+  import.meta.env.VITE_API_URL || "http://localhost:5000";
+
+const CHAT_API = `${API_BASE}/api/chat`;
+const CONVERSATION_API = `${API_BASE}/api/conversations`;
 
 // ---------------- Abort Controller ----------------
 
