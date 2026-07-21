@@ -1,11 +1,11 @@
 .header {
-  height: 76px;
+  height: 72px;
 
   display: flex;
   align-items: center;
   justify-content: space-between;
 
-  padding: 0 30px;
+  padding: 0 24px;
 
   background: var(--color-sidebar);
 
@@ -14,96 +14,66 @@
   flex-shrink: 0;
 }
 
+.brand {
+  display: flex;
+  flex-direction: column;
+}
+
 .title {
   margin: 0;
 
-  font-size: 28px;
+  font-size: 24px;
 
   font-weight: 700;
 
   color: var(--color-text-primary);
-
-  letter-spacing: -0.5px;
 }
 
 .subtitle {
-  margin-top: 4px;
+  margin-top: 2px;
 
-  font-size: 14px;
+  font-size: 13px;
 
   color: var(--color-text-secondary);
-}
-
-/* ===========================
-   Responsive
-=========================== */
-
-@media (max-width: 768px) {
-  .header {
-    height: 64px;
-    padding: 0 16px;
-  }
-
-  .title {
-    font-size: 22px;
-  }
-
-  .subtitle {
-    display: none;
-  }
-}
-
-@media (max-width: 480px) {
-  .header {
-    height: 60px;
-    padding: 0 12px;
-  }
-
-  .title {
-    font-size: 20px;
-  }
-}
-
-/* NEW CLASSES */
-.menuButton {
-  display: none;
-
-  background: transparent;
-  border: none;
-  color: var(--color-text-primary);
-
-  cursor: pointer;
-
-  padding: 8px;
-
-  border-radius: 8px;
-
-  transition: background 0.2s;
-}
-
-.menuButton:hover {
-  background: var(--color-surface-light);
 }
 
 .status {
   display: flex;
   align-items: center;
+
   gap: 8px;
 
-  font-size: 14px;
   color: var(--color-text-secondary);
+
+  font-size: 14px;
 }
 
 .dot {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 
   border-radius: 50%;
 
   background: #22c55e;
 }
 
+.menuButton {
+  display: none;
+
+  background: transparent;
+
+  border: none;
+
+  color: white;
+
+  cursor: pointer;
+}
+
 @media (max-width: 768px) {
+
+  .header {
+    padding: 0 16px;
+  }
 
   .menuButton {
     display: flex;
@@ -111,7 +81,15 @@
     justify-content: center;
   }
 
-  .header {
-    justify-content: space-between;
+  .subtitle {
+    display: none;
+  }
+
+  .title {
+    font-size: 20px;
+  }
+
+  .status {
+    font-size: 13px;
   }
 }

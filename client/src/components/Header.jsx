@@ -4,16 +4,14 @@ import styles from "./Header.module.css";
 function Header({ onMenuClick }) {
   return (
     <header className={styles.header}>
-
       <button
         className={styles.menuButton}
         onClick={onMenuClick}
-        aria-label="Open sidebar"
       >
-        <Menu size={22} />
+        <Menu size={24} />
       </button>
 
-      <div>
+      <div className={styles.brand}>
         <h1 className={styles.title}>
           SuperNova AI
         </h1>
@@ -25,9 +23,8 @@ function Header({ onMenuClick }) {
 
       <div className={styles.status}>
         <span className={styles.dot}></span>
-        Online
+        <span>Online</span>
       </div>
-
     </header>
   );
 }
