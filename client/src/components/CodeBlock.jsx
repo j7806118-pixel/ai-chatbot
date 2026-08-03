@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Copy, Check } from "lucide-react";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
-import { oneDark } from "react-syntax-highlighter/dist/esm/styles/prism";
+import { oneDark, oneDark as githubDark } from "react-syntax-highlighter/dist/esm/styles/prism";
 import styles from "./CodeBlock.module.css";
 
 function CodeBlock({ language = "text", value }) {
@@ -50,13 +50,22 @@ function CodeBlock({ language = "text", value }) {
         language={language}
         style={oneDark}
         PreTag="div"
-        customStyle={{
-          margin: 0,
-          borderRadius: 0,
-          padding: "20px",
-          background: "#111827",
-          fontSize: "14px",
+        wrapLongLines={true}
+        useInlineStyles={true}
+        codeTagProps={{
+          style: {
+            background: "transparent",
+          },
         }}
+        
+       customStyle={{
+        margin: 0,
+        padding: "24px",
+        background: "#0D1117",
+        borderRadius: 0,
+        fontSize: "15px",
+        lineHeight: "1.8",
+      }}
       >
         {value}
       </SyntaxHighlighter>

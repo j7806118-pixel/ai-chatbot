@@ -1,54 +1,131 @@
 /* src/components/MessageInput.module.css */
 
 .container {
-  flex-shrink: 0;
+  position: sticky;
+  bottom: 0;
+
   display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-md) var(--space-lg);
-  background-color: var(--color-surface);
+  align-items: flex-end;
+  gap: 14px;
+
+  padding: 18px 24px calc(18px + env(safe-area-inset-bottom));
+
+  background: var(--color-bg);
+
   border-top: 1px solid var(--color-border);
+
+  z-index: 10;
 }
 
 .input {
   flex: 1;
-  padding: var(--space-sm) var(--space-md);
-  font-size: var(--font-size-md);
-  font-family: var(--font-family);
+
+  min-height: 56px;
+  max-height: 180px;
+
+  resize: none;
+
+  padding: 16px 20px;
+
+  font-size: 15px;
+  font-family: inherit;
+  line-height: 1.6;
+
+  color: var(--color-text-primary);
+
+  background: var(--color-surface);
+
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: 28px;
+
   outline: none;
-  transition: border-color 0.15s ease;
+
+  overflow-y: auto;
+
+  transition:
+    border-color .2s ease,
+    box-shadow .2s ease,
+    background .2s ease;
 }
 
 .input:focus {
   border-color: var(--color-accent);
+
+  box-shadow: 0 0 0 4px rgba(99,102,241,.15);
 }
 
 .sendButton {
-  padding: var(--space-sm) var(--space-lg);
-  font-size: var(--font-size-md);
-  font-weight: 600;
-  color: #ffffff;
-  background-color: var(--color-accent);
+  flex-shrink: 0;
+
+  width: 56px;
+  height: 56px;
+
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: 50%;
+
+  background: var(--color-accent);
+
+  color: white;
+
+  font-size: 15px;
+  font-weight: 600;
+
   cursor: pointer;
-  transition: background-color 0.15s ease;
+
+  transition:
+    transform .2s ease,
+    background .2s ease;
 }
 
 .sendButton:hover:not(:disabled) {
-  background-color: var(--color-accent-hover);
+  background: var(--color-accent-hover);
+
+  transform: scale(1.05);
+}
+
+.sendButton:active:not(:disabled) {
+  transform: scale(.95);
 }
 
 .sendButton:disabled {
-  background-color: var(--color-border);
-  color: var(--color-text-secondary);
+  opacity: .45;
+
   cursor: not-allowed;
 }
 
-.input {
-  resize: none;
-  max-height: 150px;
-  overflow-y: auto;
+/* ==========================
+   Mobile
+========================== */
+
+@media (max-width:768px) {
+
+  .container {
+
+    padding:
+      12px
+      12px
+      calc(12px + env(safe-area-inset-bottom));
+
+    gap: 10px;
+  }
+
+  .input {
+
+    min-height: 52px;
+
+    padding: 14px 18px;
+
+    font-size: 15px;
+
+    border-radius: 24px;
+  }
+
+  .sendButton {
+
+    width: 50px;
+    height: 50px;
+
+    font-size: 14px;
+  }
+
 }

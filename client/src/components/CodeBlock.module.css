@@ -1,20 +1,20 @@
 .wrapper {
-  margin: 18px 0;
+  margin: 22px 0;
 
-  border: 1px solid var(--color-border);
+  background: #0d1117;
 
-  border-radius: 14px;
+  border: 1px solid #30363d;
+
+  border-radius: 16px;
 
   overflow: hidden;
 
-  background: #111827;
-
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
 }
 
-/* ==========================
+/* ==============================
    Header
-========================== */
+============================== */
 
 .header {
   display: flex;
@@ -23,28 +23,28 @@
 
   align-items: center;
 
-  padding: 12px 18px;
+  padding: 14px 20px;
 
-  background: #1f2937;
+  background: #161b22;
 
-  border-bottom: 1px solid #374151;
+  border-bottom: 1px solid #30363d;
 }
 
 .language {
+  color: #8b949e;
+
   font-size: 12px;
 
   font-weight: 700;
 
-  letter-spacing: 1px;
-
-  color: #d1d5db;
+  letter-spacing: 1.4px;
 
   text-transform: uppercase;
 }
 
-/* ==========================
+/* ==============================
    Copy Button
-========================== */
+============================== */
 
 .copyButton {
   display: flex;
@@ -53,29 +53,29 @@
 
   gap: 6px;
 
-  padding: 6px 12px;
+  background: transparent;
 
   border: none;
 
-  border-radius: 8px;
-
-  background: transparent;
-
-  color: #d1d5db;
+  color: #8b949e;
 
   cursor: pointer;
 
+  padding: 6px 10px;
+
+  border-radius: 8px;
+
   font-size: 13px;
 
-  transition: all 0.25s ease;
+  transition: .2s;
 }
 
 .copyButton:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255,255,255,.06);
 
-  color: white;
+  color: #f0f6fc;
 }
 
 .copyButton:active {
-  transform: scale(0.96);
+  transform: scale(.96);
 }

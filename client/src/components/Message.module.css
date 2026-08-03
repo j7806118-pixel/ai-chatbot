@@ -1,135 +1,145 @@
-/* ===============================
+/* ==========================================
    Message Container
-================================ */
+========================================== */
 
 .message {
-  max-width: 78%;
-  padding: 18px 20px;
-  margin-bottom: 18px;
-
-  border-radius: 18px;
-
-  line-height: 1.75;
-  font-size: 15px;
-
-  word-break: break-word;
-
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 34px;
   animation: fadeIn 0.25s ease;
 }
 
-/* ===============================
+/* ==========================================
    User Message
-================================ */
+========================================== */
 
 .user {
-  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.user p {
+  max-width: 75%;
 
   background: var(--color-accent);
+  color: #fff;
 
-  color: white;
+  padding: 14px 18px;
 
-  border-bottom-right-radius: 6px;
+  border-radius: 18px;
 
-  box-shadow: 0 4px 12px rgba(0,0,0,.25);
+  line-height: 1.7;
+
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+
+  margin: 0;
 }
 
-/* ===============================
-   AI Message
-================================ */
+/* ==========================================
+   Assistant Message
+========================================== */
 
 .assistant {
-  align-self: flex-start;
-
-  background: var(--color-surface);
-
-  color: var(--color-text-primary);
-
-  border: 1px solid var(--color-border);
-
-  border-bottom-left-radius: 6px;
-
-  box-shadow: 0 4px 12px rgba(0,0,0,.20);
+  align-items: flex-start;
 }
 
-/* ===============================
+.assistant .markdown {
+  width: 100%;
+
+  background: transparent;
+
+  border: none;
+
+  padding: 0;
+
+  box-shadow: none;
+}
+
+/* ==========================================
    Header
-================================ */
+========================================== */
 
 .meta {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 .sender {
+  font-size: 15px;
   font-weight: 700;
-
-  font-size: 14px;
+  color: var(--color-text-primary);
 }
 
 .timestamp {
+  margin-top: 3px;
   font-size: 12px;
-
   color: var(--color-text-secondary);
 }
 
-/* ===============================
+/* ==========================================
    Markdown
-================================ */
+========================================== */
 
 .markdown {
   color: var(--color-text-primary);
-
-  line-height: 1.8;
 }
 
-.markdown h1,
-.markdown h2,
+.markdown h1 {
+  font-size: 34px;
+  margin: 40px 0 18px;
+}
+
+.markdown h2 {
+  font-size: 28px;
+  margin: 36px 0 16px;
+}
+
 .markdown h3 {
-  margin-top: 18px;
-  margin-bottom: 12px;
+  font-size: 22px;
+  margin: 30px 0 14px;
 }
 
 .markdown p {
-  margin-bottom: 14px;
+  margin: 18px 0;
+  line-height: 1.9;
 }
 
 .markdown ul,
 .markdown ol {
-  margin: 14px 0;
-  padding-left: 22px;
+  margin: 20px 0;
+  padding-left: 28px;
 }
 
 .markdown li {
-  margin-bottom: 8px;
+  margin: 10px 0;
+  line-height: 1.8;
 }
 
 .markdown blockquote {
-  margin: 16px 0;
+  margin: 24px 0;
 
-  padding: 12px 18px;
+  padding: 16px 20px;
 
   border-left: 4px solid var(--color-accent);
 
-  background: rgba(255,255,255,.03);
+  background: rgba(255, 255, 255, 0.03);
 
-  border-radius: 8px;
+  border-radius: 12px;
 
   color: var(--color-text-secondary);
+
+  font-style: italic;
 }
 
 .markdown hr {
   border: none;
-
   border-top: 1px solid var(--color-border);
-
-  margin: 24px 0;
+  margin: 36px 0;
 }
 
 .markdown a {
-  color: #7C8CFF;
-
+  color: #7c8cff;
   text-decoration: none;
 }
 
@@ -142,59 +152,55 @@
 
   border-collapse: collapse;
 
-  margin: 20px 0;
+  margin: 28px 0;
+
+  border-radius: 12px;
 
   overflow: hidden;
-
-  border-radius: 10px;
 }
 
 .markdown th,
 .markdown td {
   border: 1px solid var(--color-border);
 
-  padding: 12px;
+  padding: 14px;
 
   text-align: left;
 }
 
 .markdown th {
-  background: rgba(255,255,255,.05);
+  background: rgba(255, 255, 255, 0.05);
+
+  font-weight: 600;
 }
-
-/* ===============================
-   Inline Code
-================================ */
-
-.inlineCode {
-  background: rgba(124,140,255,.15);
-
-  color: #BFC8FF;
-
-  padding: 2px 7px;
-
-  border-radius: 6px;
-
-  font-size: .92em;
-
-  font-family: Consolas, monospace;
-}
-
-/* ===============================
-   Images
-================================ */
 
 .markdown img {
   max-width: 100%;
-
-  border-radius: 10px;
-
-  margin: 14px 0;
+  border-radius: 16px;
+  margin: 24px 0;
 }
 
-/* ===============================
+/* ==========================================
+   Inline Code
+========================================== */
+
+.inlineCode {
+  background: rgba(124, 140, 255, 0.15);
+
+  color: #bfc8ff;
+
+  padding: 3px 8px;
+
+  border-radius: 6px;
+
+  font-size: 0.92em;
+
+  font-family: Consolas, "Courier New", monospace;
+}
+
+/* ==========================================
    Streaming Cursor
-================================ */
+========================================== */
 
 .cursor {
   display: inline-block;
@@ -205,7 +211,6 @@
 }
 
 @keyframes blink {
-
   0% {
     opacity: 1;
   }
@@ -219,12 +224,11 @@
   }
 }
 
-/* ===============================
-   Message Animation
-================================ */
+/* ==========================================
+   Fade Animation
+========================================== */
 
 @keyframes fadeIn {
-
   from {
     opacity: 0;
     transform: translateY(12px);
@@ -234,5 +238,44 @@
     opacity: 1;
     transform: translateY(0);
   }
+}
 
+/* ==========================================
+   Responsive
+========================================== */
+
+@media (max-width: 768px) {
+  .message {
+    margin-bottom: 28px;
+  }
+
+  .user p {
+    max-width: 92%;
+    padding: 12px 16px;
+  }
+
+  .sender {
+    font-size: 14px;
+  }
+
+  .timestamp {
+    font-size: 11px;
+  }
+
+  .markdown h1 {
+    font-size: 28px;
+  }
+
+  .markdown h2 {
+    font-size: 24px;
+  }
+
+  .markdown h3 {
+    font-size: 20px;
+  }
+
+  .markdown table {
+    display: block;
+    overflow-x: auto;
+  }
 }

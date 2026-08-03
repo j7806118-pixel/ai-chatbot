@@ -22,10 +22,6 @@ function ChatPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
-  useEffect(() => {
-    loadConversations();
-  }, []);
-
   const loadConversations = async () => {
     try {
       const data = await getConversations();
@@ -34,6 +30,10 @@ function ChatPage() {
       console.error(error);
     }
   };
+
+  useEffect(() => {
+    loadConversations();
+  }, []);
 
   const loadConversation = async (id) => {
     try {
@@ -80,11 +80,7 @@ function ChatPage() {
       streaming: true,
     };
 
-    setMessages((prev) => [
-      ...prev,
-      userMessage,
-      assistantMessage,
-    ]);
+    setMessages((prev) => [...prev, userMessage, assistantMessage]);
 
     setIsLoading(true);
 
@@ -100,10 +96,10 @@ function ChatPage() {
                     ...message,
                     content: text,
                   }
-                : message
-            )
+                : message,
+            ),
           );
-        }
+        },
       );
 
       setMessages((prev) =>
@@ -113,8 +109,8 @@ function ChatPage() {
                 ...message,
                 streaming: false,
               }
-            : message
-        )
+            : message,
+        ),
       );
 
       if (!conversationId && result.conversationId) {
@@ -135,8 +131,8 @@ function ChatPage() {
                   content: "Something went wrong.",
                   streaming: false,
                 }
-              : message
-          )
+              : message,
+          ),
         );
       } else {
         // User stopped generation
@@ -147,8 +143,8 @@ function ChatPage() {
                   ...message,
                   streaming: false,
                 }
-              : message
-          )
+              : message,
+          ),
         );
       }
     } finally {
@@ -162,10 +158,10 @@ function ChatPage() {
   };
 
   const handleNewChat = () => {
-  setConversationId(null);
-  setMessages([]);
-  setIsSidebarOpen(false);
-  }; 
+    setConversationId(null);
+    setMessages([]);
+    setIsSidebarOpen(false);
+  };
 
   const handleRenameConversation = async (id, title) => {
     try {
@@ -178,8 +174,8 @@ function ChatPage() {
                 ...conversation,
                 title,
               }
-            : conversation
-        )
+            : conversation,
+        ),
       );
     } catch (error) {
       console.error(error);
@@ -193,7 +189,7 @@ function ChatPage() {
       await deleteConversation(id);
 
       setConversations((prev) =>
-        prev.filter((conversation) => conversation._id !== id)
+        prev.filter((conversation) => conversation._id !== id),
       );
 
       if (conversationId === id) {
@@ -216,17 +212,12 @@ function ChatPage() {
         onDeleteConversation={handleDeleteConversation}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
-      /> 
+      />
 
       <div className={styles.chatArea}>
-      <Header
-         onMenuClick={() => setIsSidebarOpen(true)}
-      /> 
+        <Header onMenuClick={() => setIsSidebarOpen(true)} />
 
-        <MessageList
-          messages={messages}
-          isTyping={isLoading}
-        />
+        <MessageList messages={messages} isTyping={isLoading} />
 
         <MessageInput
           onSend={handleSendMessage}

@@ -7,22 +7,25 @@
   overflow: hidden;
 }
 
-.chatArea {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
+.chatArea{
+    flex:1;
 
+    display:flex;
+    flex-direction:column;
+
+    min-height:0;
+
+    overflow:hidden;
+}
 /* ===========================
    Responsive Layout
 =========================== */
 
 @media (max-width: 768px) {
-  .chatPage {
-    width: 100%;
-    height: 100vh;
-  }
+ .chatPage {
+  height: 100dvh;
+  min-height: 100dvh;
+}
 
   .chatArea {
     flex: 1;

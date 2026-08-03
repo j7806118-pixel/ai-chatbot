@@ -1,95 +1,75 @@
 .header {
-  height: 72px;
+  height: 64px;
 
   display: flex;
   align-items: center;
-  justify-content: space-between;
+
+  gap: 14px;
 
   padding: 0 24px;
 
-  background: var(--color-sidebar);
+  background: transparent;
 
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid rgba(255,255,255,.05);
 
   flex-shrink: 0;
 }
 
-.brand {
-  display: flex;
-  flex-direction: column;
-}
+.menuButton {
+  width: 38px;
+  height: 38px;
 
-.title {
-  margin: 0;
-
-  font-size: 24px;
-
-  font-weight: 700;
-
-  color: var(--color-text-primary);
-}
-
-.subtitle {
-  margin-top: 2px;
-
-  font-size: 13px;
-
-  color: var(--color-text-secondary);
-}
-
-.status {
   display: flex;
   align-items: center;
-
-  gap: 8px;
-
-  color: var(--color-text-secondary);
-
-  font-size: 14px;
-}
-
-.dot {
-  width: 10px;
-  height: 10px;
-
-  border-radius: 50%;
-
-  background: #22c55e;
-}
-
-.menuButton {
-  display: none;
+  justify-content: center;
 
   background: transparent;
 
   border: none;
 
-  color: white;
+  border-radius: 10px;
+
+  color: var(--color-text-secondary);
 
   cursor: pointer;
+
+  transition: .2s;
 }
 
-@media (max-width: 768px) {
+.menuButton:hover {
+  background: rgba(255,255,255,.05);
 
-  .header {
-    padding: 0 16px;
+  color: white;
+}
+
+.title {
+  font-size: 18px;
+
+  font-weight: 600;
+
+  color: var(--color-text-primary);
+}
+
+@media (max-width:768px){
+
+  .header{
+    padding:0 16px;
   }
 
-  .menuButton {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+}
+
+/* Hide menu button on desktop */
+
+.menuButton{
+  display:none;
+}
+
+/* Show only on mobile */
+
+@media (max-width:768px){
+
+  .menuButton{
+    display:flex;
   }
 
-  .subtitle {
-    display: none;
-  }
-
-  .title {
-    font-size: 20px;
-  }
-
-  .status {
-    font-size: 13px;
-  }
 }

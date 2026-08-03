@@ -1,0 +1,14 @@
+{
+  "folders": [
+	{
+		"path": "../.."
+	},
+	{
+		"path": "../../../MERN"
+	},
+	{
+		"path": "../../../Practice"
+	}
+],
+  "settings": {}
+}

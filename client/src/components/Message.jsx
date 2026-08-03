@@ -10,26 +10,31 @@ import styles from "./Message.module.css";
 function Message({ message }) {
   const { role, content, timestamp } = message;
 
-  const roleClass =
-    role === "user"
-      ? styles.user
-      : styles.assistant;
+  const isUser = role === "user";
 
   return (
-    <div className={`${styles.message} ${roleClass}`}>
+    <div
+      className={`${styles.message} ${
+        isUser
+          ? styles.user
+          : styles.assistant
+      }`}
+    >
       <div className={styles.meta}>
-        {role === "user" && (
-          <span className={styles.sender}>
-            You
-          </span>
-        )}
+        <div>
+          <div className={styles.sender}>
+            {isUser ? "You" : "SuperNova AI"}
+          </div>
 
-        <span className={styles.timestamp}>
-          {timestamp}
-        </span>
+          <div className={styles.timestamp}>
+            {timestamp}
+          </div>
+        </div>
       </div>
 
-      {role === "assistant" ? (
+      {isUser ? (
+        <p>{content}</p>
+      ) : (
         <div className={styles.markdown}>
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
@@ -50,11 +55,11 @@ function Message({ message }) {
                   ""
                 );
 
-                const isInline =
+                const inline =
                   !className &&
                   !value.includes("\n");
 
-                if (isInline) {
+                if (inline) {
                   return (
                     <code
                       className={styles.inlineCode}
@@ -80,8 +85,6 @@ function Message({ message }) {
             {content}
           </ReactMarkdown>
         </div>
-      ) : (
-        <p>{content}</p>
       )}
     </div>
   );

@@ -1,6 +1,7 @@
 /* src/components/MessageInput.jsx */
 
 import { useState, useRef, useEffect } from "react";
+import { SendHorizontal, Square } from "lucide-react";
 import styles from "./MessageInput.module.css";
 
 function MessageInput({
@@ -63,25 +64,25 @@ function MessageInput({
         rows={1}
       />
 
-      {isGenerating ? (
-        <button
-          className={styles.sendButton}
-          onClick={onStop}
-        >
-          ■ Stop
-        </button>
-      ) : (
-        <button
-          className={styles.sendButton}
-          onClick={handleSend}
-          disabled={
-            disabled ||
-            !inputValue.trim()
-          }
-        >
-          Send
-        </button>
-      )}
+    {isGenerating ? (
+  <button
+    className={styles.sendButton}
+    onClick={onStop}
+  >
+    <Square size={18} fill="currentColor" />
+  </button>
+) : (
+  <button
+    className={styles.sendButton}
+    onClick={handleSend}
+    disabled={
+      disabled ||
+      !inputValue.trim()
+    }
+  >
+    <SendHorizontal size={20} />
+  </button>
+)}
     </div>
   );
 }
