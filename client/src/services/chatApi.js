@@ -1,5 +1,4 @@
-const API_BASE =
-  import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 const CHAT_API = `${API_BASE}/api/chat`;
 const CONVERSATION_API = `${API_BASE}/api/conversations`;
@@ -10,11 +9,7 @@ let abortController = null;
 
 // ---------------- STREAM CHAT ----------------
 
-export const streamMessage = async (
-  message,
-  conversationId,
-  onChunk
-) => {
+export const streamMessage = async (message, conversationId, onChunk) => {
   // Cancel any previous request
   if (abortController) {
     abortController.abort();
@@ -37,9 +32,16 @@ export const streamMessage = async (
   if (!response.ok) {
     throw new Error("Failed to stream");
   }
+  //---------------------------new change--------------//
+  console.log("All response headers:");
 
-  const newConversationId =
-    response.headers.get("x-conversation-id");
+  for (const [key, value] of response.headers.entries()) {
+    console.log(key, ":", value);
+  }
+
+  const newConversationId = response.headers.get("x-conversation-id");
+
+  console.log("Conversation ID from server:", newConversationId);
 
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
@@ -89,12 +91,8 @@ export const getConversations = async () => {
 
 // ---------------- LOAD MESSAGES ----------------
 
-export const getConversationMessages = async (
-  conversationId
-) => {
-  const response = await fetch(
-    `${CHAT_API}/history/${conversationId}`
-  );
+export const getConversationMessages = async (conversationId) => {
+  const response = await fetch(`${CHAT_API}/history/${conversationId}`);
 
   if (!response.ok) {
     throw new Error("Failed to load messages");
@@ -105,22 +103,16 @@ export const getConversationMessages = async (
 
 // ---------------- RENAME ----------------
 
-export const renameConversation = async (
-  id,
-  title
-) => {
-  const response = await fetch(
-    `${CONVERSATION_API}/${id}`,
-    {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        title,
-      }),
-    }
-  );
+export const renameConversation = async (id, title) => {
+  const response = await fetch(`${CONVERSATION_API}/${id}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      title,
+    }),
+  });
 
   if (!response.ok) {
     throw new Error("Rename failed");
@@ -131,15 +123,10 @@ export const renameConversation = async (
 
 // ---------------- DELETE ----------------
 
-export const deleteConversation = async (
-  id
-) => {
-  const response = await fetch(
-    `${CONVERSATION_API}/${id}`,
-    {
-      method: "DELETE",
-    }
-  );
+export const deleteConversation = async (id) => {
+  const response = await fetch(`${CONVERSATION_API}/${id}`, {
+    method: "DELETE",
+  });
 
   if (!response.ok) {
     throw new Error("Delete failed");
