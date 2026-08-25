@@ -14,7 +14,7 @@ const allowedOrigins = [
 app.use(
   cors({
     origin(origin, callback) {
-      // allow server-to-server requests and tools like Postman
+      // Allow server-to-server requests and tools like Postman
       if (!origin) return callback(null, true);
 
       if (allowedOrigins.includes(origin)) {
@@ -23,6 +23,10 @@ app.use(
 
       callback(new Error("Not allowed by CORS"));
     },
+
+    exposedHeaders: [
+      "x-conversation-id",
+    ],
   })
 );
 

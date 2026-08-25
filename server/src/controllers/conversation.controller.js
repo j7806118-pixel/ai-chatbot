@@ -26,7 +26,7 @@ const createConversation = async (req, res) => {
   }
 };
 
-// ⭐ NEW
+//  NEW
 const renameConversation = async (req, res) => {
   try {
     const conversation =
