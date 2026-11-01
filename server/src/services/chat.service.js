@@ -1,6 +1,8 @@
 import { GoogleGenAI } from "@google/genai";
 import Chat from "../models/Chat.js";
 import Conversation from "../models/Conversation.js";
+import systemPrompt from "../prompts/systemPrompt.js";
+import AI_CONFIG from "../config/ai.config.js";
 
 const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
@@ -50,7 +52,7 @@ const generateConversationTitle = async (message) => {
   try {
     const response = await withRetry(() =>
       ai.models.generateContent({
-        model: "gemini-3.5-flash",
+        model: AI_CONFIG.TITLE_MODEL,
         contents: `
 Generate a short conversation title (maximum 5 words).
 
@@ -99,10 +101,33 @@ const getChatResponse = async (message, conversationId) => {
     content: message,
   });
 
+  // Get complete conversation history for context memory
+  const messages = await Chat.find({
+    conversationId: conversation._id,
+  }).sort({
+    createdAt: 1,
+  });
+
+  const contents = messages.map((msg) => ({
+    role: msg.role === "assistant" ? "model" : "user",
+    parts: [
+      {
+        text: msg.content,
+      },
+    ],
+  }));
+
   const response = await withRetry(() =>
     ai.models.generateContent({
-      model: "gemini-3.5-flash",
-      contents: message,
+      model: AI_CONFIG.MODEL,
+      contents,
+      config: {
+        systemInstruction: systemPrompt,
+        temperature: AI_CONFIG.TEMPERATURE,
+        topP: AI_CONFIG.TOP_P,
+        topK: AI_CONFIG.TOP_K,
+        maxOutputTokens: AI_CONFIG.MAX_OUTPUT_TOKENS,
+      },
     }),
   );
 
@@ -165,8 +190,15 @@ const streamChatResponse = async (message, conversationId) => {
 
   const stream = await withRetry(() =>
     ai.models.generateContentStream({
-      model: "gemini-3.5-flash",
+      model: AI_CONFIG.MODEL,
       contents,
+      config: {
+        systemInstruction: systemPrompt,
+        temperature: AI_CONFIG.TEMPERATURE,
+        topP: AI_CONFIG.TOP_P,
+        topK: AI_CONFIG.TOP_K,
+        maxOutputTokens: AI_CONFIG.MAX_OUTPUT_TOKENS,
+      },
     }),
   );
 

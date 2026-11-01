@@ -217,10 +217,10 @@ function ChatPage() {
       <div className={styles.chatArea}>
         <Header onMenuClick={() => setIsSidebarOpen(true)} />
 
-        <MessageList messages={messages} isTyping={isLoading} />
+        <MessageList messages={messages} isTyping={isLoading} onSendSuggestion={handleSendMessage} />
 
         <MessageInput
-          onSend={handleSendMessage}
+          onSend={handleSendMessage} onSendSuggestion={handleSendMessage}
           onStop={handleStopGenerating}
           disabled={false}
           isGenerating={isLoading}

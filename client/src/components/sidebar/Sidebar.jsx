@@ -1,4 +1,5 @@
 import { useState } from "react";
+import logoImg from "../../assets/supernova-logo-vibrant.png";
 import {
   Plus,
   MessageSquare,
@@ -55,7 +56,9 @@ function Sidebar({
         {/* Logo */}
 
         <div className={styles.logo}>
-          <h2>SuperNova AI</h2>
+          <img src={logoImg} alt="SuperNova AI Logo" className={styles.logoImg} />
+          <span className={styles.logoText}>SuperNova</span>
+          <span className={styles.logoBadge}>AI</span>
         </div>
 
         {/* New Chat */}
@@ -64,9 +67,14 @@ function Sidebar({
           className={styles.newChat}
           onClick={onNewChat}
         >
-          <Plus size={18} />
+          <Plus size={18} strokeWidth={2.5} />
           <span>New Chat</span>
         </button>
+
+        {/* Conversation List Header */}
+        <div className={styles.sectionHeader}>
+          <span>Recent Conversations</span>
+        </div>
 
         {/* Conversation List */}
 
@@ -109,9 +117,9 @@ function Sidebar({
                       )
                     }
                   >
-                    <MessageSquare size={16} />
+                    <MessageSquare size={15} />
 
-                    <span>
+                    <span className={styles.chatTitle}>
                       {conversation.title}
                     </span>
                   </button>
@@ -119,22 +127,24 @@ function Sidebar({
                   <div className={styles.actions}>
                     <button
                       className={styles.iconButton}
+                      title="Rename"
                       onClick={() =>
                         startEditing(conversation)
                       }
                     >
-                      <Pencil size={14} />
+                      <Pencil size={13} />
                     </button>
 
                     <button
                       className={styles.iconButton}
+                      title="Delete"
                       onClick={() =>
                         onDeleteConversation(
                           conversation._id
                         )
                       }
                     >
-                      <Trash2 size={14} />
+                      <Trash2 size={13} />
                     </button>
                   </div>
                 </>
@@ -146,8 +156,13 @@ function Sidebar({
         {/* Footer */}
 
         <div className={styles.footer}>
-          <User size={18} />
-          <span>Guest User</span>
+          <div className={styles.userAvatar}>
+            <User size={16} />
+          </div>
+          <div className={styles.userInfo}>
+            <span className={styles.userName}>Guest User</span>
+            <span className={styles.userPlan}>Free Workspace</span>
+          </div>
         </div>
       </aside>
     </>
